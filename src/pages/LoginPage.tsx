@@ -5,6 +5,12 @@ import { getDemoUsers } from '../api/generated/sdk.gen';
 import type { DemoUserDto } from '../api/generated/types.gen';
 import { useAuth } from '../context/AuthContext';
 
+const DEFAULT_DEMO_USERS: DemoUserDto[] = [
+  { id: 'demo-alice', name: 'Alice Chen', email: 'alice@ajaia.dev' },
+  { id: 'demo-bob', name: 'Bob Patel', email: 'bob@ajaia.dev' },
+  { id: 'demo-carol', name: 'Carol Rivera', email: 'carol@ajaia.dev' },
+];
+
 export function LoginPage() {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
@@ -15,7 +21,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [demoUsers, setDemoUsers] = useState<DemoUserDto[]>([]);
+  const [demoUsers, setDemoUsers] = useState<DemoUserDto[]>(DEFAULT_DEMO_USERS);
 
   useEffect(() => {
     if (user) {
@@ -26,10 +32,12 @@ export function LoginPage() {
   useEffect(() => {
     getDemoUsers()
       .then((res) => {
-        if (res.data) setDemoUsers(res.data);
+        if (res.data && res.data.length > 0) {
+          setDemoUsers(res.data);
+        }
       })
       .catch(() => {
-        // Ignore if API is offline
+        // Keep DEFAULT_DEMO_USERS if API is waking up or offline
       });
   }, []);
 
